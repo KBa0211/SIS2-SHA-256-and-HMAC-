@@ -14,25 +14,25 @@ if (!fs.existsSync(DB_FILE)) {
     fs.writeFileSync(DB_FILE, JSON.stringify([]));
 }
 
-// 3.2.1 Hashing Tool [cite: 161-165]
+// 3.2.1 Hashing Tool
 app.post('/api/hash', (req, res) => {
     const { text } = req.body;
     res.json({ hash: cryptoJs.sha256(text) });
 });
 
-// 3.2.2 HMAC Tool [cite: 166-170]
+// 3.2.2 HMAC Tool
 app.post('/api/hmac', (req, res) => {
     const { key, message } = req.body;
     res.json({ hmac: cryptoJs.hmac(key, message) });
 });
 
-// 3.2.3 Password Manager - Store [cite: 171-175]
+// 3.2.3 Password Manager - Store
 app.post('/api/password/store', (req, res) => {
     const { username, password } = req.body;
     
     // Генерируем "случайную" соль 
     const salt = Math.random().toString(36).substring(2, 18); 
-    const hash = cryptoJs.pbkdf2(password, salt, 100000, 32); // 100k итераций [cite: 174]
+    const hash = cryptoJs.pbkdf2(password, salt, 100000, 32); // 100k итераций 
 
     const users = JSON.parse(fs.readFileSync(DB_FILE));
     users.push({ username, salt, hash });
@@ -41,7 +41,7 @@ app.post('/api/password/store', (req, res) => {
     res.json({ message: "User created securely!" });
 });
 
-// 3.2.3 Password Manager - Verify [cite: 176]
+// 3.2.3 Password Manager - Verify
 app.post('/api/password/verify', (req, res) => {
     const { username, password } = req.body;
     const users = JSON.parse(fs.readFileSync(DB_FILE));
@@ -57,7 +57,7 @@ app.post('/api/password/verify', (req, res) => {
     }
 });
 
-// 3.2.4 Key Derivation Tool [cite: 178-184]
+// 3.2.4 Key Derivation Tool
 app.post('/api/kdf/pbkdf2', (req, res) => {
     const { password, salt, iterations, length } = req.body;
     res.json({ derivedKey: cryptoJs.pbkdf2(password, salt, iterations, length) });
@@ -73,4 +73,5 @@ const PORT = 3000;
 app.listen(PORT, () => {
     console.log(`SIS 2 Crypto App running on http://localhost:${PORT}`);
     console.log(`Test SHA256 of 'abc':`, cryptoJs.sha256('abc'));
+
 });
